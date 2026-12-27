@@ -18,6 +18,67 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 # =============================================================================
+# Isolation from real credentials and services
+# =============================================================================
+# config.settings calls load_dotenv(override=True) at import time, so this has to
+# run before any test module imports it. Otherwise tests use the real .env.
+
+import dotenv
+
+dotenv.load_dotenv = lambda *args, **kwargs: False
+
+for _name in (
+    "TWITTER_API_KEY", "TWITTER_API_KEY_SECRET", "TWITTER_ACCESS_TOKEN",
+    "TWITTER_ACCESS_TOKEN_SECRET", "TWITTER_BEARER_TOKEN",
+    "ENABLE_BLUESKY", "ENABLE_TWITTER", "ENABLE_YOUTUBE_POSTING",
+    "ARLI_API_KEY", "ARLI_BASE_URL", "ARLI_MODEL", "AI_PRIMARY_PROVIDER",
+    "GEMINI_THINKING_BUDGET", "YOUTUBE_DB_NAME",
+):
+    os.environ.pop(_name, None)
+
+os.environ.update({
+    "GOOGLE_AI_API_KEY": "test-google-api-key",
+    "AT_PROTOCOL_USERNAME": "test-bsky-user",
+    "AT_PROTOCOL_PASSWORD": "test-bsky-password",
+    "server": "test-server",
+    "db": "test-db",
+    "user": "test-user",
+    "pwd": "test-password",
+})
+
+
+@pytest.fixture(autouse=True)
+def block_external_services(monkeypatch):
+    """Fail any test that reaches a real network host or database.
+
+    DNS lookups resolve to a fixed public address so URL validation is
+    deterministic and works offline.
+    """
+    import socket
+    import pyodbc
+    from curl_cffi import requests as curl_requests
+
+    def blocked(*args, **kwargs):
+        raise RuntimeError("Tests must not access external services; mock this call")
+
+    real_connect = socket.socket.connect
+
+    def local_only_connect(self, address):
+        if isinstance(address, tuple) and address[0] in ("127.0.0.1", "::1"):
+            return real_connect(self, address)
+        return blocked()
+
+    def fake_getaddrinfo(host, port, *args, **kwargs):
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", ("93.184.216.34", port or 0))]
+
+    monkeypatch.setattr(socket.socket, "connect", local_only_connect)
+    monkeypatch.setattr(socket, "getaddrinfo", fake_getaddrinfo)
+    monkeypatch.setattr(pyodbc, "connect", blocked)
+    # curl_cffi uses libcurl, which bypasses Python's socket module
+    monkeypatch.setattr(curl_requests.Session, "request", blocked)
+
+
+# =============================================================================
 # Settings Fixtures
 # =============================================================================
 

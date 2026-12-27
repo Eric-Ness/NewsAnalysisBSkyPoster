@@ -65,7 +65,7 @@ news-poster/
 │   ├── logger.py              # Centralized logging
 │   ├── helpers.py             # Helper functions
 │   └── exceptions.py          # Custom exception classes
-├── tests/                     # 226 tests covering all services
+├── tests/                     # 505 tests covering all services
 ├── main.py                    # News article posting entry point
 ├── youtube_poster.py          # YouTube video posting entry point
 ├── run_migrations.py          # Database migration runner
@@ -177,7 +177,13 @@ Tables in `NewsAnalysis.YouTube`:
 python -m pytest
 ```
 
-226 tests cover all services, including AI provider fallback, channel tier resolution, content filtering, and database operations.
+505 tests cover all services and entry points, including AI provider fallback, channel tier resolution, content filtering, and database failure handling. Tests never read `.env` or reach the network or database; anything unmocked fails.
+
+To measure line and branch coverage (fails below 95%):
+
+```sh
+python -m pytest --cov
+```
 
 ## Change Log
 

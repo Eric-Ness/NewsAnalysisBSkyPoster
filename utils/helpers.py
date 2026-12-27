@@ -148,8 +148,9 @@ def validate_url(url: str) -> Tuple[bool, Optional[str]]:
     if not parsed.netloc:
         return False, "URL has no domain"
 
-    # Extract hostname (without port)
-    hostname = parsed.netloc.split(':')[0]
+    # Use urlparse's hostname, which strips credentials, port and IPv6 brackets.
+    # Splitting netloc on ':' let 'user@127.0.0.1' and '[::1]' past the SSRF check.
+    hostname = parsed.hostname
 
     if not hostname:
         return False, "URL has empty hostname"

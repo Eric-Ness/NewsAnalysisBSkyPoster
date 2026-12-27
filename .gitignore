@@ -50,3 +50,8 @@ nul
 
 .tiki/backups/
 NewsAnalysis_Export.xlsx
+
+# Test coverage output
+.coverage
+.coverage.*
+htmlcov/
