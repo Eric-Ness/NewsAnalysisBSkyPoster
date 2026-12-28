@@ -6,9 +6,11 @@ pyodbc>=4.0.39
 
 # AI dependencies
 google-genai>=0.1.0
+openai>=1.0.0  # Arli AI fallback (OpenAI-compatible API)
 
 # Website parsing & scraping
 newspaper3k>=0.2.8
+lxml_html_clean>=0.4.0  # Required by newspaper3k with lxml 5.2+
 selenium>=4.11.0
 webdriver-manager>=4.0.0
 

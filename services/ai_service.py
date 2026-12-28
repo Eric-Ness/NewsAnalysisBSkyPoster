@@ -792,12 +792,13 @@ Requirements:
             # Add hashtags with proper spacing
             final_tweet = f"{tweet_text} #{generated_hashtag} #News"
             
-            # Create facets for both hashtags
+            # Create facets for both hashtags. AT Protocol indexes facets by UTF-8
+            # byte offset, not character, so accents, curly quotes and emoji count extra.
             facets = []
             
             # Facet for the generated hashtag
-            generated_hashtag_start = len(tweet_text) + 1  # +1 for the space before hashtag
-            generated_hashtag_end = generated_hashtag_start + len(generated_hashtag) + 1  # +1 for the # symbol
+            generated_hashtag_start = len(tweet_text.encode('utf-8')) + 1  # +1 for the space before hashtag
+            generated_hashtag_end = generated_hashtag_start + len(generated_hashtag.encode('utf-8')) + 1  # +1 for the # symbol
             
             facets.append(
                 models.AppBskyRichtextFacet.Main(
@@ -814,7 +815,7 @@ Requirements:
             )
             
             # Facet for the "#News" hashtag
-            news_hashtag_start = len(tweet_text) + len(generated_hashtag) + 3  # Space + # + tag + space
+            news_hashtag_start = generated_hashtag_end + 1  # +1 for the space between hashtags
             news_hashtag_end = news_hashtag_start + 5  # Length of "#News"
             
             facets.append(

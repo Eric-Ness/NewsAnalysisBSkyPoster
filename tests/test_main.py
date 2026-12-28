@@ -95,6 +95,9 @@ class TestNewsPosterInitialization:
             mock_settings.ENABLE_TWITTER = False
 
             poster = NewsPoster(
+                article_service=MagicMock(spec=ArticleService),
+                ai_service=MagicMock(spec=AIService),
+                social_service=MagicMock(spec=SocialService),
                 twitter_service=mock_twitter_service,
                 validate=False
             )
